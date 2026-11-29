@@ -1,5 +1,5 @@
-import React, { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import React, { Suspense, useEffect, useMemo } from 'react';
+import { Canvas, useFrame, useStore, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -43,6 +43,48 @@ function IntroDirector({ character }) {
   return null;
 }
 
+// Resizing the drawing buffer (a dpr change on a quality-tier switch, or a
+// viewport resize) clears the canvas to transparent. The next frame often
+// stalls while shaders recompile for the new shadow / post settings, and
+// until it lands the browser shows the empty canvas, i.e. the orange page
+// background. Repaint in the same task as the resize so a cleared buffer is
+// never presented: a slow switch now reads as a brief freeze, not a flash.
+function RepaintOnResize() {
+  const store = useStore();
+  useEffect(
+    () =>
+      store.subscribe((state, prev) => {
+        if (
+          state.viewport.dpr !== prev.viewport.dpr ||
+          state.size.width !== prev.size.width ||
+          state.size.height !== prev.size.height
+        ) {
+          state.advance(performance.now());
+        }
+      }),
+    [store]
+  );
+  return null;
+}
+
+// Auto quality. Each tier switch resizes the canvas and recompiles shaders,
+// so it must be rare: only measure once the intro drop and the first-frame
+// shader compiles are over, and only ever step down. Stepping up was what
+// made it flip-flop on 60 Hz phones (a smooth 60 fps clears the 58 fps
+// upper bound, the heavier tier then drops back, and so on).
+const MONITOR_WARMUP_MS = 4000;
+function AutoQuality({ onDecline }) {
+  const phase = useGame(s => s.phase);
+  const [armed, setArmed] = React.useState(false);
+  useEffect(() => {
+    if (phase !== 'playing') return undefined;
+    const t = setTimeout(() => setArmed(true), MONITOR_WARMUP_MS);
+    return () => clearTimeout(t);
+  }, [phase]);
+  if (!armed) return null;
+  return <PerformanceMonitor bounds={refresh => (refresh > 90 ? [55, 100] : [44, 58])} onDecline={onDecline} />;
+}
+
 const gamepadAction = action => emit('uiAction', action);
 
 function InputBridge() {
@@ -80,12 +122,10 @@ export default function Game() {
   const paused = useGame(s => s.paused || s.mapOpen);
   const settings = TIER_SETTINGS[tier];
   const character = useMemo(() => createCharacterState(), []);
-  const declines = useRef(0);
-
-  const step = dir => {
+  const stepDown = () => {
     if (getState().quality !== 'auto') return;
     const i = TIERS.indexOf(getState().tier);
-    const next = TIERS[Math.max(0, Math.min(TIERS.length - 1, i + dir))];
+    const next = TIERS[Math.max(0, i - 1)];
     if (next !== getState().tier) {
       setState({ tier: next });
       emit('tierChanged', { tier: next });
@@ -111,19 +151,8 @@ export default function Game() {
       }}
     >
       <fog attach="fog" args={[PALETTE.fog, 75, 300]} />
-      {quality === 'auto' && (
-        <PerformanceMonitor
-          flipflops={4}
-          bounds={refresh => (refresh > 90 ? [55, 100] : [44, 58])}
-          onDecline={() => {
-            declines.current += 1;
-            step(-1);
-          }}
-          onIncline={() => {
-            if (declines.current < 2) step(1);
-          }}
-        />
-      )}
+      {quality === 'auto' && <AutoQuality onDecline={stepDown} />}
+      <RepaintOnResize />
       <InputBridge />
       <Suspense fallback={null}>
         <Physics timeStep={1 / 60} updatePriority={-50} gravity={[0, -22, 0]} paused={paused}>
