@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useStore, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
@@ -40,6 +40,30 @@ function IntroDirector({ character }) {
     }, 2300);
     return () => clearTimeout(t);
   }, [phase, character]);
+  return null;
+}
+
+// Resizing the drawing buffer (a dpr change on a quality-tier switch, or a
+// viewport resize) clears the canvas to transparent. The next frame often
+// stalls while shaders recompile for the new shadow / post settings, and
+// until it lands the browser shows the empty canvas, i.e. the orange page
+// background. Repaint in the same task as the resize so a cleared buffer is
+// never presented: a slow switch now reads as a brief freeze, not a flash.
+function RepaintOnResize() {
+  const store = useStore();
+  useEffect(
+    () =>
+      store.subscribe((state, prev) => {
+        if (
+          state.viewport.dpr !== prev.viewport.dpr ||
+          state.size.width !== prev.size.width ||
+          state.size.height !== prev.size.height
+        ) {
+          state.advance(performance.now());
+        }
+      }),
+    [store]
+  );
   return null;
 }
 
@@ -124,6 +148,7 @@ export default function Game() {
           }}
         />
       )}
+      <RepaintOnResize />
       <InputBridge />
       <Suspense fallback={null}>
         <Physics timeStep={1 / 60} updatePriority={-50} gravity={[0, -22, 0]} paused={paused}>
