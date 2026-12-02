@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import ClassicPortfolio from './pages/ClassicPortfolio';
 import Csc424 from './pages/Csc424';
+import SitePulse from './pages/SitePulse';
 
 const InteractivePortfolio = lazy(() => import('./interactive/InteractivePortfolio'));
 
@@ -11,6 +12,7 @@ const TITLES = {
   '/classic': 'Sushant Aryal | Experience, Projects and Research',
   '/interactive': 'Sushant Aryal | Interactive 3D Portfolio',
   '/csc424': 'Sushant Aryal | CSC 424 Capstone',
+  '/sitepulse': 'Team SitePulse',
 };
 
 function ScrollToTop() {
@@ -38,6 +40,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/classic" element={<ClassicPortfolio />} />
         <Route path="/csc424" element={<Csc424 />} />
+        <Route path="/sitepulse" element={<SitePulse />} />
         <Route
           path="/interactive"
           element={
