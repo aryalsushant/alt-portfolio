@@ -8,8 +8,8 @@ import useAppliedTheme from '../hooks/useAppliedTheme';
 const TEAM = [
   { name: 'Sushant Aryal', major: 'Computer Science', photo: 'sushant', linkedin: 'https://www.linkedin.com/in/sushant-aryal/', email: 'sushant.aryal@usm.edu' },
   { name: 'Bipul Adhikari', major: 'Computer Science', photo: 'bipul', linkedin: 'https://www.linkedin.com/in/bipul-adhikari/', email: 'bipul.adhikari@usm.edu' },
-  { name: 'Jeevan Karki', major: 'Accounting & Economics', photo: 'jeevan', linkedin: 'https://www.linkedin.com/in/jeevankarki0/', email: 'jeevan.karki@usm.edu' },
-  { name: 'Prastab Ghimire', major: 'Mathematics & Computer Science', photo: 'prastab', linkedin: 'https://www.linkedin.com/in/prastabg/', email: 'prastab.ghimire@usm.edu' },
+  { name: 'Jeevan Karki', major: 'Accounting, Economics', photo: 'jeevan', linkedin: 'https://www.linkedin.com/in/jeevankarki0/', email: 'jeevan.karki@usm.edu' },
+  { name: 'Prastab Ghimire', major: 'Mathematics, Computer Science', photo: 'prastab', linkedin: 'https://www.linkedin.com/in/prastabg/', email: 'prastab.ghimire@usm.edu' },
 ];
 
 function useNoIndex() {
