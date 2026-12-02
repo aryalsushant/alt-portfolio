@@ -6,10 +6,10 @@ import useAppliedTheme from '../hooks/useAppliedTheme';
 // Not linked from anywhere on the site and kept out of search results.
 
 const TEAM = [
-  { name: 'Sushant Aryal', role: 'AI & Workflows', photo: 'sushant', linkedin: 'https://www.linkedin.com/in/sushant-aryal/', email: 'sushant.aryal@usm.edu' },
-  { name: 'Bipul Adhikari', role: 'Data and software', photo: 'bipul', linkedin: 'https://www.linkedin.com/in/bipul-adhikari/', email: 'bipul.adhikari@usm.edu' },
-  { name: 'Jeevan Karki', role: 'Coordination and documentation', photo: 'jeevan', linkedin: 'https://www.linkedin.com/in/jeevankarki0/', email: 'jeevan.karki@usm.edu' },
-  { name: 'Prastab Ghimire', role: 'Cloud and Security', photo: 'prastab', linkedin: 'https://www.linkedin.com/in/prastabg/', email: 'prastab.ghimire@usm.edu' },
+  { name: 'Sushant Aryal', major: 'Computer Science', photo: 'sushant', linkedin: 'https://www.linkedin.com/in/sushant-aryal/', email: 'sushant.aryal@usm.edu' },
+  { name: 'Bipul Adhikari', major: 'Computer Science', photo: 'bipul', linkedin: 'https://www.linkedin.com/in/bipul-adhikari/', email: 'bipul.adhikari@usm.edu' },
+  { name: 'Jeevan Karki', major: 'Accounting & Economics', photo: 'jeevan', linkedin: 'https://www.linkedin.com/in/jeevankarki0/', email: 'jeevan.karki@usm.edu' },
+  { name: 'Prastab Ghimire', major: 'Mathematics & Computer Science', photo: 'prastab', linkedin: 'https://www.linkedin.com/in/prastabg/', email: 'prastab.ghimire@usm.edu' },
 ];
 
 function useNoIndex() {
@@ -55,9 +55,8 @@ export default function SitePulse() {
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight mb-3">Team SitePulse</h1>
           <p className="text-ink-2 text-[15px] leading-relaxed">
-            Paper incident forms become secure records. The computer suggests from JFMU's own criteria, and people decide.
-            <br />
-            The University of Southern Mississippi
+            The team building the next generation of intelligent systems for enterprises, with experiences across
+            software engineering, AI, healthcare, government, and published research. Please connect with us:
           </p>
         </header>
 
@@ -76,7 +75,7 @@ export default function SitePulse() {
                 />
                 <div className="min-w-0">
                   <h2 className="font-display font-bold text-xl leading-tight">{p.name}</h2>
-                  <p className="text-[14px] text-ink-2">{p.role}</p>
+                  <p className="text-[14px] text-ink-2">{p.major}</p>
                 </div>
               </div>
               <div className="flex flex-col gap-2">
